@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Patchbay.Host.Core</RootNamespace>
+    <AssemblyName>Patchbay.Host.Core</AssemblyName>
+    <Description>Host core: strict manifest parsing, layout rules, SemVer ranges and scope binding.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Patchbay.Host.Abstractions\Patchbay.Host.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

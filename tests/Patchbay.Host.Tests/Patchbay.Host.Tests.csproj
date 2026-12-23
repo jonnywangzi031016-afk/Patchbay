@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Patchbay.Host.Tests</RootNamespace>
+    <AssemblyName>Patchbay.Host.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Patchbay.Host.Core\Patchbay.Host.Core.csproj" />
+    <ProjectReference Include="..\..\src\Patchbay.Host.Abstractions\Patchbay.Host.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Patchbay.Localization\Patchbay.Localization.csproj" />
+    <ProjectReference Include="..\..\src\Patchbay.Host.Worker\Patchbay.Host.Worker.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CopyWorkerFiles" AfterTargets="Build">
+    <ItemGroup>
+      <WorkerFiles Include="$(MSBuildThisFileDirectory)..\..\src\Patchbay.Host.Worker\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WorkerFiles)" DestinationFiles="@(WorkerFiles->'$(OutDir)worker\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

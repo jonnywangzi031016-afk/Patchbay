@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Patchbay.Installer</RootNamespace>
+    <AssemblyName>PatchbaySetup</AssemblyName>
+    <Version>0.1.0</Version>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <ApplicationIcon>..\Patchbay.Launcher\Resources\Patchbay.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Description>Patchbay installer and uninstaller.</Description>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BundleZip)' != '' and Exists('$(BundleZip)')">
+    <EmbeddedResource Include="$(BundleZip)" LogicalName="Patchbay.Bundle.zip" />
+  </ItemGroup>
+</Project>

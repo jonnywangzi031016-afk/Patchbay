@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Patchbay.Localization</RootNamespace>
+    <AssemblyName>Patchbay.Localization</AssemblyName>
+    <Description>Language selection and bilingual UI text helpers for Patchbay.</Description>
+  </PropertyGroup>
+</Project>

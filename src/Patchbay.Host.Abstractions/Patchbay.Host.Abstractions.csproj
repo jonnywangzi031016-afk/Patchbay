@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Patchbay.Host.Abstractions</RootNamespace>
+    <AssemblyName>Patchbay.Host.Abstractions</AssemblyName>
+    <Description>Stable host SPI and manifest contracts for Patchbay frameworks and modules.</Description>
+  </PropertyGroup>
+</Project>

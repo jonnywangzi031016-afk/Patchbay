@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Patchbay.Host.Worker</RootNamespace>
+    <AssemblyName>Patchbay.Host.Worker</AssemblyName>
+    <Description>Out-of-process framework worker for Patchbay Host.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Patchbay.Host.Abstractions\Patchbay.Host.Abstractions.csproj" />
+    <ProjectReference Include="..\Patchbay.Host.Core\Patchbay.Host.Core.csproj" />
+  </ItemGroup>
+</Project>
