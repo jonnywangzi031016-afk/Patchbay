@@ -6,6 +6,12 @@ This repository contains **only the generic host application**: package manageme
 
 > **Important:** Patchbay is intended strictly for educational, research, interoperability testing and archival purposes. See [DISCLAIMER.md](DISCLAIMER.md) before use.
 
+## Community
+
+Questions, ideas, or just want to hang out? Join the chat:
+
+**[Join the Patchbay Stoat chat](https://stoat.chat/server/01MAGMHJX6D2GN3SXC94XBBATB/channel/01MAGMHJX6SJKBX4XD4JW8YH43)**
+
 ## Concepts
 
 - **Host (this software)** — installs and verifies packages, asks a framework to discover/plan/apply changes, and enforces managed transactions, receipts and rollback.
