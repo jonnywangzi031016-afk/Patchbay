@@ -22,7 +22,7 @@ public static class InstallerEngine
     private const string InstallInfoFile = ".install.json";
     private const string DataMarkerFile = ".patchbay-data";
     private const string UninstallRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Patchbay";
-    public static string Version => typeof(InstallerEngine).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
+    public static string Version => typeof(InstallerEngine).Assembly.GetName().Version?.ToString(3) ?? "0.2.0";
 
     public static byte[] ReadEmbeddedBundle()
     {

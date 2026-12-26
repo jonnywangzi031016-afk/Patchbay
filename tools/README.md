@@ -11,7 +11,7 @@ Deterministically generates the multi-resolution Patchbay application icon (`.ic
 Regression suite for the host installer:
 
 ```powershell
-.\tools\test-installer-safety.ps1 -SetupExe .\artifacts\Patchbay-Setup-v0.1.0-win-x64.exe
+.\tools\test-installer-safety.ps1 -SetupExe .\artifacts\Patchbay-Setup-v0.2.0-win-x64.exe
 ```
 
 It checks that an unrelated non-empty directory is refused byte-for-byte unchanged for both install and uninstall, that missing nested paths with spaces are created, that verified updates preserve unrelated files, and that `--remove-data` deletes only marked host data folders.

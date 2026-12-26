@@ -41,7 +41,7 @@ internal sealed class ParsedOptions
 internal static class Program
 {
     private const string UsageEnglish = """
-        Patchbay Host CLI 0.1.0
+        Patchbay Host CLI 0.2.0
           patchbay version | help
           patchbay framework list | install <dir> | remove <id> [--version <v>] [--platform <p>]
           patchbay module list --framework <id> [--target-platform <arch>] [--section <slug>] [--since <yyyy-MM-dd>]
@@ -67,7 +67,7 @@ internal static class Program
         """;
 
     private const string UsageChinese = """
-        Patchbay Host 命令行 0.1.0
+        Patchbay Host 命令行 0.2.0
           patchbay version | help
           patchbay framework list | install <目录> | remove <框架ID> [--version <版本>] [--platform <平台>]
           patchbay module list --framework <框架ID> [--target-platform <架构>] [--section <板块>] [--since <yyyy-MM-dd>]

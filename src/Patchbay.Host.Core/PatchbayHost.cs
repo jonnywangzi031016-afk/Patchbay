@@ -78,7 +78,7 @@ public sealed class PatchbayHost
 
     public UiPreferences Ui { get; }
 
-    public static string HostVersion => typeof(PatchbayHost).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
+    public static string HostVersion => typeof(PatchbayHost).Assembly.GetName().Version?.ToString(3) ?? "0.2.0";
 
     public static string CurrentRuntimePlatform
     {

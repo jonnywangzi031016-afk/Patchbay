@@ -6,7 +6,7 @@ See [README.md](README.md) for concepts and [DISCLAIMER.md](DISCLAIMER.md) for l
 
 ## 1. Install or update Patchbay
 
-1. Run `Patchbay-Setup-v0.1.0-win-x64.exe` and approve the Windows UAC prompt.
+1. Run `Patchbay-Setup-v0.2.0-win-x64.exe` and approve the Windows UAC prompt.
 2. Choose the install folder. The default is `%LocalAppData%\Programs\Patchbay`; you may enter a new path such as `D:\test software\patchbay` and missing folders will be created.
 3. If a previous Patchbay installation is registered, the wizard selects it and shows that it will be updated in place. Unrelated non-empty folders are refused without deleting anything.
 4. User data is kept separately at `%LocalAppData%\Patchbay\data` and is preserved across updates.

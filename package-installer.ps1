@@ -2,7 +2,7 @@ param(
     [string]$Dotnet = 'dotnet',
     [string]$Configuration = 'Release',
     [string]$Python = 'python',
-    [string]$Version = '0.1.0',
+    [string]$Version = '0.2.0',
     [switch]$SkipRelease
 )
 

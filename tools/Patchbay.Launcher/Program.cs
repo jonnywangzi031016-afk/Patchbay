@@ -47,7 +47,7 @@ internal static class Program
         try
         {
             Configure(languageOverride);
-            var version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
+            var version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.2.0";
             var baseDirectory = Path.GetFullPath(baseOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Patchbay"));
             var cacheDirectory = Path.Combine(baseDirectory, "bundle", version);
             var dataDirectory = Path.GetFullPath(dataOverride ?? Path.Combine(baseDirectory, "data"));
