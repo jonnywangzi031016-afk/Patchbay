@@ -20,7 +20,7 @@ internal sealed class ManageDialog : Form
     private readonly Label statusLabel = new() { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
     private readonly Button addFrameworkButton = new() { Text = T("Add Framework...", "添加框架..."), AutoSize = true };
     private readonly Button removeFrameworkButton = new() { Text = T("Remove Selected Framework", "删除所选框架"), AutoSize = true };
-    private readonly Button addModuleButton = new() { Text = T("Add Software Module...", "添加软件模块..."), AutoSize = true };
+    private readonly Button addModuleButton = new() { Text = T("Add Software Modules...", "添加软件模块（可多选）..."), AutoSize = true };
     private readonly Button removeModuleButton = new() { Text = T("Remove Selected Software Module", "移除所选软件模块"), AutoSize = true };
     private readonly Button closeButton = new() { Text = T("Close", "关闭"), AutoSize = true };
     private bool busy;
@@ -477,10 +477,10 @@ internal sealed class ManageDialog : Form
     {
         using var dialog = new OpenFileDialog
         {
-            Title = T("Add Software Module — select a .pbmd package (or module.json)", "添加软件模块 — 选择 .pbmd 软件模块包（或 module.json）"),
+            Title = T("Add Software Modules — select one or more .pbmd packages (or module.json)", "添加软件模块 — 可一次选择多个 .pbmd 软件模块包（或 module.json）"),
             Filter = T("Patchbay software module package (*.pbmd)|*.pbmd|Archive package (*.zip)|*.zip|Legacy module.json manifest|module.json|All files (*.*)|*.*", "Patchbay 软件模块包 (*.pbmd)|*.pbmd|压缩包 (*.zip)|*.zip|旧版 module.json 清单|module.json|所有文件 (*.*)|*.*"),
             CheckFileExists = true,
-            Multiselect = false,
+            Multiselect = true,
             RestoreDirectory = true,
             InitialDirectory = lastModuleDirectory ?? FindInitialPackageDirectory("modules", "*" + PackageArchive.ModuleExtension),
         };
@@ -489,45 +489,67 @@ internal sealed class ManageDialog : Form
             return;
         }
 
-        var selectedFile = dialog.FileName;
-        var fileName = Path.GetFileName(selectedFile);
-        string source;
-        if (string.Equals(fileName, "module.json", StringComparison.OrdinalIgnoreCase))
+        var selectedFiles = dialog.FileNames;
+        if (selectedFiles.Length == 0)
         {
-                source = Path.GetDirectoryName(selectedFile) ?? throw new InvalidOperationException(T("The selected software module manifest has no parent directory.", "所选软件模块清单没有父目录。"));
-        }
-        else if (Path.GetExtension(selectedFile).Equals(PackageArchive.ModuleExtension, StringComparison.OrdinalIgnoreCase) ||
-                 Path.GetExtension(selectedFile).Equals(PackageArchive.LegacyArchiveExtension, StringComparison.OrdinalIgnoreCase))
-        {
-            source = selectedFile;
-        }
-        else
-        {
-                throw new InvalidOperationException(T("Please select a .pbmd software module package (or a legacy module.json manifest).", "请选择 .pbmd 软件模块包（或旧版 module.json 清单）。"));
+            return;
         }
 
-            lastModuleDirectory = Path.GetDirectoryName(selectedFile) ?? throw new InvalidOperationException(T("The selected software module package has no parent directory.", "所选软件模块包没有父目录。"));
-        var module = await Task.Run(() => host.InstallModule(source));
-        Changed = true;
+        var firstDirectory = Path.GetDirectoryName(selectedFiles[0]);
+        if (!string.IsNullOrEmpty(firstDirectory))
+        {
+            lastModuleDirectory = firstDirectory;
+        }
+
+        // Install every selected package independently. Invalid files are reported without undoing
+        // earlier successful imports, so one bad selection cannot discard the rest of the batch.
+        var outcomes = await Task.Run(() => host.InstallModules(selectedFiles));
+        var installed = outcomes.Where(outcome => outcome.Succeeded).Select(outcome => outcome.Package!).ToList();
+        var failures = outcomes.Where(outcome => !outcome.Succeeded).ToList();
+        if (installed.Count > 0)
+        {
+            Changed = true;
+        }
+
         await ReloadFrameworksAsync();
-        var choice = frameworkCombo.Items.Cast<FrameworkChoice>().FirstOrDefault(item => string.Equals(item.Info.Package!.Manifest.Id, module.Manifest.Requires.Framework.Id, StringComparison.Ordinal));
-        if (choice is not null && !ReferenceEquals(frameworkCombo.SelectedItem, choice))
+        var focus = installed.LastOrDefault();
+        if (focus is not null)
         {
-            suppressComboEvents = true;
-            frameworkCombo.SelectedItem = choice;
-            suppressComboEvents = false;
-            await ReloadModulesAsync();
+            var choice = frameworkCombo.Items.Cast<FrameworkChoice>().FirstOrDefault(item => string.Equals(item.Info.Package!.Manifest.Id, focus.Manifest.Requires.Framework.Id, StringComparison.Ordinal));
+            if (choice is not null && !ReferenceEquals(frameworkCombo.SelectedItem, choice))
+            {
+                suppressComboEvents = true;
+                frameworkCombo.SelectedItem = choice;
+                suppressComboEvents = false;
+                await ReloadModulesAsync();
+            }
+
+            var installedItem = moduleList.Items.Cast<ListViewItem>().FirstOrDefault(item => string.Equals(((ModuleProbeResult)item.Tag!).ModuleId, focus.Manifest.Id, StringComparison.Ordinal));
+            if (installedItem is not null)
+            {
+                installedItem.Selected = true;
+                installedItem.EnsureVisible();
+                ShowSelectedModule();
+            }
         }
 
-        var installed = moduleList.Items.Cast<ListViewItem>().FirstOrDefault(item => string.Equals(((ModuleProbeResult)item.Tag!).ModuleId, module.Manifest.Id, StringComparison.Ordinal));
-        if (installed is not null)
+        if (failures.Count == 0 && installed.Count == 1)
         {
-            installed.Selected = true;
-            installed.EnsureVisible();
-            ShowSelectedModule();
-        }
-
+            var module = installed[0];
             statusLabel.Text = F("Installed software module {0} for {1} [{2}] (trust: {3}).", "已安装软件模块 {0}（框架 {1}，目标架构 {2}，信任：{3}）。", module.Manifest.Id, module.Manifest.Requires.Framework.Id, module.Manifest.TargetPlatform, TrustText(module.Trust.Level));
+            return;
+        }
+
+        if (failures.Count == 0)
+        {
+            statusLabel.Text = F("Installed {0} software modules.", "已安装 {0} 个软件模块。", installed.Count);
+            return;
+        }
+
+        var summary = F("Import finished: {0} of {1} selected module(s) installed; {2} failed.", "导入完成：所选 {1} 个模块中成功 {0} 个，失败 {2} 个。", installed.Count, outcomes.Count, failures.Count);
+        statusLabel.Text = summary;
+        var details = string.Join(Environment.NewLine, failures.Select(failure => $"{Path.GetFileName(failure.Source)}: {failure.Error}"));
+        MessageBox.Show(this, summary + Environment.NewLine + Environment.NewLine + details, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     private async Task RemoveModuleAsync()

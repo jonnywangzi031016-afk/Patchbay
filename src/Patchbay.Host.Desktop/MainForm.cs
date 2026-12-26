@@ -21,22 +21,6 @@ internal sealed class MainForm : Form
     private readonly CheckBox allowStructural = new() { Text = T("Allow structural anchor relocation", "允许锚点结构化重定位"), AutoSize = true };
     private readonly CheckBox monitorCheck = new() { Text = T("Monitor && auto-patch (2 stable scans)", "监控并自动修补（连续两次稳定）"), AutoSize = true };
     private readonly System.Windows.Forms.Timer monitorTimer = new() { Interval = 15000 };
-    private readonly DataGridView modulesGrid = new()
-    {
-        Dock = DockStyle.Fill,
-        ReadOnly = true,
-        AllowUserToAddRows = false,
-        AllowUserToDeleteRows = false,
-        AllowUserToResizeRows = false,
-        AutoGenerateColumns = false,
-        BackgroundColor = Color.White,
-        BorderStyle = BorderStyle.FixedSingle,
-        SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-        MultiSelect = false,
-        RowHeadersVisible = false,
-        AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
-        ShowCellToolTips = true,
-    };
     private readonly ListView targetsView = new() { Dock = DockStyle.Fill, View = View.Details, CheckBoxes = true, FullRowSelect = true, HideSelection = false, ShowItemToolTips = true };
     private readonly TextBox rootsBox = new() { Width = 520, Text = DefaultTargetFolder() };
     private readonly Button chooseRootButton = new() { Text = T("Choose Folder...", "选择文件夹..."), AutoSize = true };
@@ -51,7 +35,7 @@ internal sealed class MainForm : Form
 
     public bool IsBusy => busy;
 
-    public int ModuleCount => modulesGrid.Rows.Count;
+    public int ModuleCount => installedModules.Count;
 
     internal bool RestartRequested { get; private set; }
 
@@ -125,35 +109,16 @@ internal sealed class MainForm : Form
         toolbar.Controls.Add(manageButton);
         root.Controls.Add(toolbar, 0, 0);
 
-        var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
+        var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
         content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        content.RowStyles.Add(new RowStyle(SizeType.Percent, 46));
-        content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        content.RowStyles.Add(new RowStyle(SizeType.Percent, 54));
-
-        content.Controls.Add(new Label { Text = T("Installed software modules and supported software", "已安装软件模块与支持软件"), AutoSize = true, Font = new Font("Segoe UI Semibold", 10F), Margin = new Padding(0, 0, 0, 4) }, 0, 0);
-        modulesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Framework", HeaderText = T("Framework", "框架"), AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, FillWeight = 18, MinimumWidth = 130 });
-        modulesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Status", HeaderText = T("Status", "状态"), AutoSizeMode = DataGridViewAutoSizeColumnMode.None, Width = 90 });
-        modulesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Module", HeaderText = T("Software module (software-yyyyMMdd)", "软件模块（软件名-yyyyMMdd）"), AutoSizeMode = DataGridViewAutoSizeColumnMode.None, Width = 235 });
-        modulesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Platform", HeaderText = T("Platform", "平台"), AutoSizeMode = DataGridViewAutoSizeColumnMode.None, Width = 70 });
-        modulesGrid.Columns.Add(new DataGridViewTextBoxColumn
-        {
-            Name = "Supported",
-            HeaderText = T("Supported software & versions", "支持软件与版本"),
-            AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-            FillWeight = 56,
-            MinimumWidth = 380,
-            DefaultCellStyle = new DataGridViewCellStyle { WrapMode = DataGridViewTriState.True },
-        });
-        content.Controls.Add(modulesGrid, 0, 1);
-
-        content.Controls.Add(new Label { Text = T("Scan results", "扫描结果"), AutoSize = true, Font = new Font("Segoe UI Semibold", 10F), Margin = new Padding(0, 10, 0, 4) }, 0, 2);
+        content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        content.Controls.Add(new Label { Text = T("Scan results", "扫描结果"), AutoSize = true, Font = new Font("Segoe UI Semibold", 10F), Margin = new Padding(0, 0, 0, 4) }, 0, 0);
         targetsView.Columns.Add(T("Status", "状态"), 125);
         targetsView.Columns.Add(T("Software", "软件"), 210);
         targetsView.Columns.Add(T("Version", "版本"), 150);
         targetsView.Columns.Add(T("Software module", "软件模块"), 190);
         targetsView.Columns.Add(T("Path", "路径"), 540);
-        content.Controls.Add(targetsView, 0, 3);
+        content.Controls.Add(targetsView, 0, 1);
         root.Controls.Add(content, 0, 1);
 
         var rootsRow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoSize = true, Margin = new Padding(0, 8, 0, 0) };
@@ -257,19 +222,6 @@ internal sealed class MainForm : Form
             }
         }
 
-        modulesGrid.SuspendLayout();
-        modulesGrid.Rows.Clear();
-        foreach (var (framework, probe) in rows.OrderBy(row => row.Framework.Manifest.Id, StringComparer.OrdinalIgnoreCase).ThenBy(row => row.Probe.ModuleId, StringComparer.OrdinalIgnoreCase))
-        {
-            var support = probe.Package is null ? probe.Detail : SupportedAppsText(probe.Package.Manifest);
-            var index = modulesGrid.Rows.Add(framework.Manifest.DisplayName, StatusText(probe.Status), probe.ModuleId, probe.Package?.Manifest.TargetPlatform ?? "?", support);
-            var row = modulesGrid.Rows[index];
-            row.DefaultCellStyle.ForeColor = probe.Admitted ? Color.FromArgb(22, 104, 76) : Color.FromArgb(157, 66, 20);
-            row.Cells["Framework"].ToolTipText = $"{framework.Manifest.Id} {framework.Manifest.Version} [{framework.Manifest.Platform}]";
-            row.Cells["Supported"].ToolTipText = probe.Package is null ? probe.Detail : support;
-        }
-
-        modulesGrid.ResumeLayout();
         if (clearTargets)
         {
             targetsView.Items.Clear();
@@ -562,7 +514,7 @@ internal sealed class MainForm : Form
 
     private void SetBusyUi(bool value)
     {
-        foreach (var control in new Control[] { refreshButton, manageButton, chooseRootButton, scanButton, receiptsButton, modulesGrid, targetsView, unsignedCheck, allowExperimental, allowStructural, monitorCheck, rootsBox })
+        foreach (var control in new Control[] { refreshButton, manageButton, chooseRootButton, scanButton, receiptsButton, targetsView, unsignedCheck, allowExperimental, allowStructural, monitorCheck, rootsBox })
         {
             control.Enabled = !value;
         }
@@ -605,10 +557,6 @@ internal sealed class MainForm : Form
 
     private static string ResolveAppName(ModulePackage module, string? appId) =>
         string.IsNullOrEmpty(appId) ? string.Empty : module.Manifest.Apps.FirstOrDefault(app => string.Equals(app.Id, appId, StringComparison.OrdinalIgnoreCase))?.Name ?? appId;
-
-    private static string SupportedAppsText(ModuleManifest manifest) =>
-        string.Join(T("; ", "；"), manifest.Apps.Select(app =>
-            app.Builds is { Count: > 0 } ? $"{app.Name} — {string.Join(", ", app.Builds)}" : app.Name));
 
     private static string StatusText(string status) => status switch
     {

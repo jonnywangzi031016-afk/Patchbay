@@ -224,6 +224,42 @@ public sealed class PatchbayHost
         return PackageVerifier.LoadInstalledModule(ModulesRoot, target, Trust, Options.AllowUnsignedDev);
     }
 
+    /// <summary>
+    /// Installs a batch of independently selected module packages. Each item is validated and installed
+    /// in order; an invalid or failed item is reported in its outcome and does not roll back other items.
+    /// </summary>
+    public IReadOnlyList<ModuleInstallOutcome> InstallModules(IEnumerable<string> sources)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        var outcomes = new List<ModuleInstallOutcome>();
+        foreach (var source in sources)
+        {
+            if (string.IsNullOrWhiteSpace(source))
+            {
+                outcomes.Add(new ModuleInstallOutcome(source ?? string.Empty, null, "The selected module source path is empty."));
+                continue;
+            }
+
+            try
+            {
+                var normalized = source;
+                if (File.Exists(source) && string.Equals(Path.GetFileName(source), "module.json", StringComparison.OrdinalIgnoreCase))
+                {
+                    normalized = Path.GetDirectoryName(Path.GetFullPath(source))
+                        ?? throw new InvalidOperationException("The selected module manifest has no parent directory.");
+                }
+
+                outcomes.Add(new ModuleInstallOutcome(source, InstallModule(normalized), null));
+            }
+            catch (Exception exception) when (exception is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException or TrustStoreException or FrameworkRejectedException or ArgumentException)
+            {
+                outcomes.Add(new ModuleInstallOutcome(source, null, exception.Message));
+            }
+        }
+
+        return outcomes;
+    }
+
     public int RemoveFramework(string frameworkId, string? version = null, string? runtimePlatform = null)
     {
         if (!PackagePathRules.IsValidFrameworkId(frameworkId))

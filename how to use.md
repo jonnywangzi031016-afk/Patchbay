@@ -40,12 +40,15 @@ Legacy `framework.json` / `module.json` folders are also accepted, generic `.zip
 ### Software Modules
 
 1. Open **Manage... → Software Modules** and select the installed framework in the **Framework:** dropdown.
-2. Click **Add Software Module...** and select each `.pbmd` file you need. Each dated software module is classified by software name (for example `photoshop-20261223` or `after-effects-20261223`).
-3. A framework-validated software module is shown as **admitted**. Software modules are not supplied by the framework package; any that appear immediately were already installed in `%LocalAppData%\Patchbay\data\modules`.
-4. For a selected module, tick the applications that should be affected. Unchecked applications are ignored by scanning, patching and monitoring. Preferences are saved in `...\preferences\module-apps.json`.
-5. Close the dialog and click **Refresh** if needed.
+2. Click **Add Software Modules...** and select one or more `.pbmd` files in the same file dialog (use Ctrl/Shift-click or Ctrl+A). Each dated software module is classified by software name (for example `photoshop-20261223` or `after-effects-20261223`).
+3. The selected packages are imported independently. If one package is invalid, the remaining valid selections are still installed and the failed file is listed in a summary; earlier successes are not rolled back.
+4. A framework-validated software module is shown as **admitted**. Software modules are not supplied by the framework package; any that appear immediately were already installed in `%LocalAppData%\Patchbay\data\modules`.
+5. For a selected module, tick the applications that should be affected. Unchecked applications are ignored by scanning, patching and monitoring. Preferences are saved in `...\preferences\module-apps.json`.
+6. Close the dialog and click **Refresh** if needed.
 
 Remove old packages in the same dialog with **Remove Selected Software Module** / **Remove Selected Framework**.
+
+The main window is reserved for scan results. Installed modules, platforms, supported software and versions are shown in **Manage... → Software Modules**.
 
 ## 4. Scan and review
 

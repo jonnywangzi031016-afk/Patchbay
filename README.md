@@ -25,6 +25,7 @@ Only import frameworks and software modules from sources you trust. The host's p
 - Windows x64 desktop shell (`Patchbay.exe`) and CLI (`cli\patchbay.exe`)
 - Separate worker process for framework execution
 - Strict manifest validation, package hashing and trust policy support
+- Multi-select software-module import: choose several `.pbmd` files in one dialog, with independent per-package results and a failure summary without rolling back successful imports
 - Per-module application selection preferences
 - Managed file transactions with backups, receipts and rollback
 - Optional automatic monitoring that requires two identical consecutive scans
