@@ -312,7 +312,7 @@ public static class ModuleManifestValidator
 
         if (!PackagePathRules.IsValidSection(manifest.Section))
         {
-            issues.Add(ManifestChecks.Error(ProblemCodes.InvalidSection, "section must be a lowercase ASCII slug."));
+            issues.Add(ManifestChecks.Error(ProblemCodes.InvalidSection, "section must be a lowercase ASCII software slug."));
         }
 
         if (manifest.ReleaseDate == default)
@@ -322,7 +322,7 @@ public static class ModuleManifestValidator
 
         if (!PackagePathRules.IsValidModuleIdFor(manifest.Id, manifest.Section, manifest.ReleaseDate))
         {
-            issues.Add(ManifestChecks.Error(ProblemCodes.InvalidModuleId, "id must equal <section>-<yyyyMMdd> using releaseDate."));
+            issues.Add(ManifestChecks.Error(ProblemCodes.InvalidModuleId, "id must equal <software-slug>-<yyyyMMdd> using releaseDate."));
         }
 
         if (ManifestChecks.IsMissing(manifest.DisplayName))

@@ -48,7 +48,7 @@ public static class PackageLayoutValidator
 
         if (segments.Length != 3)
         {
-            issues.Add(Mismatch($"Modules must live at modules/<frameworkId>/<targetPlatform>/<section>-<yyyyMMdd>/, got '{segments.Length}' path segment(s)."));
+            issues.Add(Mismatch($"Software modules must live at modules/<frameworkId>/<targetPlatform>/<software-slug>-<yyyyMMdd>/, got '{segments.Length}' path segment(s)."));
             return issues;
         }
 
@@ -58,7 +58,7 @@ public static class PackageLayoutValidator
 
         if (!PackagePathRules.TryParseModuleId(manifest.Id, out _, out _))
         {
-            issues.Add(Mismatch("Module id must be '<section>-<yyyyMMdd>'."));
+            issues.Add(Mismatch("Software module id must be '<software-slug>-<yyyyMMdd>'."));
         }
 
         return issues;

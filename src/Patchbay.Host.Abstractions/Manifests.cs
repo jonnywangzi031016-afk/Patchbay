@@ -62,7 +62,7 @@ public sealed record EvidenceClaim(
 public sealed record ModulePayload(string Entry);
 
 /// <summary>
-/// Dated section snapshot. Id must equal Section + "-" + ReleaseDate formatted as yyyyMMdd.
+/// Dated software-module snapshot. Id must equal Section (the software slug) + "-" + ReleaseDate formatted as yyyyMMdd.
 /// The date is the module version; modules have no independent semantic version.
 /// </summary>
 public sealed record ModuleManifest(

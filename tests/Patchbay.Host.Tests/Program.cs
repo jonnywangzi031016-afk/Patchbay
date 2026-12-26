@@ -83,20 +83,26 @@ internal static class Program
             }
         });
 
-        Run("naming: module id is section-yyyyMMdd", () =>
+        Run("naming: software module id is software-yyyyMMdd", () =>
         {
             var date = new DateOnly(2026, 12, 23);
             Equal("sample-20261223", PackagePathRules.BuildModuleId("sample", date));
             Equal("motion-20240229", PackagePathRules.BuildModuleId("motion", new DateOnly(2024, 2, 29)));
+            Equal("after-effects-20261223", PackagePathRules.BuildModuleId("after-effects", date));
+            Equal("creative-cloud-20261223", PackagePathRules.BuildModuleId("creative-cloud", date));
             True(PackagePathRules.TryParseModuleId("sample-20261223", out var section, out var parsed));
             Equal("sample", section);
             Equal(date, parsed);
+            True(PackagePathRules.TryParseModuleId("after-effects-20261223", out var software, out var parsedSoftware));
+            Equal("after-effects", software);
+            Equal(date, parsedSoftware);
             foreach (var bad in new[] { "photography-20261332", "Photography-20261223", "photography-20260229", "sample-20261223-r1", "photography.20261223", "photography-2026122", "sample-202612230", "photography-00000000", null })
             {
                 True(!PackagePathRules.TryParseModuleId(bad, out _, out _), "should reject module id: " + bad);
             }
 
             True(PackagePathRules.IsValidModuleIdFor("sample-20261223", "sample", date));
+            True(PackagePathRules.IsValidModuleIdFor("after-effects-20261223", "after-effects", date));
             True(!PackagePathRules.IsValidModuleIdFor("sample-20261223", "motion", date));
             True(!PackagePathRules.IsValidModuleIdFor("sample-20261224", "sample", date));
         });
@@ -109,7 +115,10 @@ internal static class Program
             True(PackagePathRules.IsValidTargetPlatform("any"));
             True(!PackagePathRules.IsValidTargetPlatform("linux-x64"));
             True(PackagePathRules.IsValidSection("cloud"));
-            True(!PackagePathRules.IsValidSection("photo-graphy"));
+            True(PackagePathRules.IsValidSection("after-effects"));
+            True(PackagePathRules.IsValidSection("creative-cloud"));
+            True(!PackagePathRules.IsValidSection("-leading"));
+            True(!PackagePathRules.IsValidSection("trailing-"));
             True(!PackagePathRules.IsValidSection("Photography"));
             True(PackagePathRules.IsValidPayloadSchema("example.framework.rule-pack/1"));
             True(!PackagePathRules.IsValidPayloadSchema("example.framework.rule-pack/0"));

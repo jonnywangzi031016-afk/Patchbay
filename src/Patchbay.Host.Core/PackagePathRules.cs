@@ -13,11 +13,13 @@ public static class PackagePathRules
     private static readonly Regex AppIdPattern = new(
         @"^[a-z0-9]+(?:[.-][a-z0-9-]+)*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
+    // A "section" is a software slug (for example photoshop, after-effects or
+    // creative-cloud). Software modules are classified by software name.
     private static readonly Regex SectionPattern = new(
-        @"^[a-z0-9]+$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        @"^[a-z0-9]+(?:-[a-z0-9]+)*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static readonly Regex ModuleIdPattern = new(
-        @"^(?<section>[a-z0-9]+)-(?<date>[0-9]{8})$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        @"^(?<section>[a-z0-9]+(?:-[a-z0-9]+)*)-(?<date>[0-9]{8})$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static readonly Regex ReleaseDatePattern = new(
         @"^[0-9]{4}-[0-9]{2}-[0-9]{2}$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
@@ -109,12 +111,12 @@ public static class PackagePathRules
         return DateOnly.TryParseExact(value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
     }
 
-    /// <summary>Builds "&lt;section&gt;-&lt;yyyyMMdd&gt;", the only valid module id shape since v0.3.</summary>
+    /// <summary>Builds "&lt;software-slug&gt;-&lt;yyyyMMdd&gt;", the software-module id shape.</summary>
     public static string BuildModuleId(string section, DateOnly releaseDate)
     {
         if (!IsValidSection(section))
         {
-            throw new ArgumentException("Invalid section slug: " + section, nameof(section));
+            throw new ArgumentException("Invalid software slug: " + section, nameof(section));
         }
 
         return section + "-" + releaseDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture);

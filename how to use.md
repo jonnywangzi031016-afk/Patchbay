@@ -1,6 +1,6 @@
 # How to Use Patchbay
 
-Patchbay is a generic Windows host for separately distributed frameworks and modules. This repository and its installer contain **no frameworks, modules, rules or payloads**. Import only packages from sources you trust.
+Patchbay is a generic Windows host for separately distributed frameworks and software modules. Software modules are classified by software name. This repository and its installer contain **no frameworks, software modules, rules or payloads**. Import only packages from sources you trust.
 
 See [README.md](README.md) for concepts and [DISCLAIMER.md](DISCLAIMER.md) for legal terms.
 
@@ -20,7 +20,7 @@ Launching Patchbay may show a UAC prompt because replacing protected application
 
 - English is the default UI language. Change it in **Manage... → Language** (`English` / `简体中文`); the choice persists in `%LocalAppData%\Patchbay\data\preferences\ui.json`.
 - **Allow unsigned dev packages** is checked by default so locally supplied development packages can be imported. Uncheck it if you only want packages satisfying your trust policy.
-- A fresh data folder has no frameworks or modules until you import them.
+- A fresh data folder has no frameworks or software modules until you import them.
 
 ## 3. Import packages
 
@@ -37,20 +37,20 @@ Legacy `framework.json` / `module.json` folders are also accepted, generic `.zip
 2. Select a `.pbfw` file (or legacy framework manifest).
 3. The framework list shows trust status, version, platform and installed location.
 
-### Modules
+### Software Modules
 
-1. Open **Manage... → Modules** and select the installed framework in the **Framework:** dropdown.
-2. Click **Add Module...** and select each `.pbmd` file you need.
-3. A framework-validated module is shown as **admitted**. A module is not supplied by the framework package; any modules that appear immediately were already installed in `%LocalAppData%\Patchbay\data\modules`.
+1. Open **Manage... → Software Modules** and select the installed framework in the **Framework:** dropdown.
+2. Click **Add Software Module...** and select each `.pbmd` file you need. Each dated software module is classified by software name (for example `photoshop-20261223` or `after-effects-20261223`).
+3. A framework-validated software module is shown as **admitted**. Software modules are not supplied by the framework package; any that appear immediately were already installed in `%LocalAppData%\Patchbay\data\modules`.
 4. For a selected module, tick the applications that should be affected. Unchecked applications are ignored by scanning, patching and monitoring. Preferences are saved in `...\preferences\module-apps.json`.
 5. Close the dialog and click **Refresh** if needed.
 
-Remove old packages in the same dialog with **Remove Selected Module** / **Remove Selected Framework**.
+Remove old packages in the same dialog with **Remove Selected Software Module** / **Remove Selected Framework**.
 
 ## 4. Scan and review
 
 1. In **Folder path**, type or choose the target application folder to scan. Multiple roots can be separated with `;`.
-2. Click **Scan**. Discovery runs across all admitted modules of all installed frameworks; no module selection is needed.
+2. Click **Scan**. Discovery runs across all admitted software modules of all installed frameworks; no selection is needed.
 3. **Scan results** shows status, software/target name, version, owning module and path.
    - Eligible targets are checked and shown in green.
    - Already-patched targets are normally grey.
@@ -72,7 +72,7 @@ Close target applications before patching; open programs may lock files.
 
 ## 6. Monitoring
 
-Check **Monitor & auto-patch (2 stable scans)** to scan every 15 seconds across all admitted modules. A target is applied automatically only after its content fingerprint is unchanged on two consecutive scans. Each auto-patch creates a receipt and triggers a rescan. Failed/cancelled applies reset stability tracking. Uncheck to stop.
+Check **Monitor & auto-patch (2 stable scans)** to scan every 15 seconds across all admitted software modules. A target is applied automatically only after its content fingerprint is unchanged on two consecutive scans. Each auto-patch creates a receipt and triggers a rescan. Failed/cancelled applies reset stability tracking. Uncheck to stop.
 
 ## 7. Receipts and rollback
 

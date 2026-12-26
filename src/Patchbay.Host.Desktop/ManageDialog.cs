@@ -20,8 +20,8 @@ internal sealed class ManageDialog : Form
     private readonly Label statusLabel = new() { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
     private readonly Button addFrameworkButton = new() { Text = T("Add Framework...", "添加框架..."), AutoSize = true };
     private readonly Button removeFrameworkButton = new() { Text = T("Remove Selected Framework", "删除所选框架"), AutoSize = true };
-    private readonly Button addModuleButton = new() { Text = T("Add Module...", "添加模块..."), AutoSize = true };
-    private readonly Button removeModuleButton = new() { Text = T("Remove Selected Module", "删除所选模块"), AutoSize = true };
+    private readonly Button addModuleButton = new() { Text = T("Add Software Module...", "添加软件模块..."), AutoSize = true };
+    private readonly Button removeModuleButton = new() { Text = T("Remove Selected Software Module", "移除所选软件模块"), AutoSize = true };
     private readonly Button closeButton = new() { Text = T("Close", "关闭"), AutoSize = true };
     private bool busy;
     private bool suppressComboEvents;
@@ -159,7 +159,7 @@ internal sealed class ManageDialog : Form
 
     private TabPage BuildModuleTab()
     {
-        var tab = new TabPage(T("Modules", "模块")) { Padding = new Padding(8) };
+        var tab = new TabPage(T("Software Modules", "软件模块")) { Padding = new Padding(8) };
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6 };
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
@@ -174,7 +174,7 @@ internal sealed class ManageDialog : Form
         layout.Controls.Add(top, 0, 0);
 
         moduleList.Columns.Add(T("Status", "状态"), 90);
-        moduleList.Columns.Add(T("Module (section-yyyyMMdd)", "模块（板块-yyyyMMdd）"), 175);
+        moduleList.Columns.Add(T("Software module (software-yyyyMMdd)", "软件模块（软件名-yyyyMMdd）"), 235);
         moduleList.Columns.Add(T("Platform", "平台"), 75);
         moduleList.Columns.Add(T("Supported software & versions", "支持软件与版本"), 470);
         moduleList.Columns.Add(T("Detail", "详情"), 130);
@@ -319,7 +319,7 @@ internal sealed class ManageDialog : Form
         }
 
         ShowSelectedModule();
-        statusLabel.Text = F("Framework {0}: {1} module(s).", "框架 {0}：共 {1} 个模块。", framework.Manifest.Id, probes.Count);
+            statusLabel.Text = F("Framework {0}: {1} software module(s).", "框架 {0}：共 {1} 个软件模块。", framework.Manifest.Id, probes.Count);
     }
 
     private void ShowSelectedModule()
@@ -341,12 +341,12 @@ internal sealed class ManageDialog : Form
                 appsList.SetItemChecked(index, preference is null || preference.Contains(app.Id));
             }
 
-            appsLabel.Text = T("Check the applications this module should apply to. Unchecked applications are ignored by discovery, patching and monitoring.", "勾选该模块需要应用的软件。未勾选的软件不会出现在探测结果中，也不会被修补或自动监控处理。");
+            appsLabel.Text = T("Check the applications this software module should apply to. Unchecked applications are ignored by discovery, patching and monitoring.", "勾选该软件模块需要应用的软件。未勾选的软件不会出现在探测结果中，也不会被修补或自动监控处理。");
             appsList.Enabled = !busy;
         }
         else
         {
-            moduleInfoLabel.Text = selectedProbe is null ? T("Select a module to inspect supported software.", "请选择一个模块以查看支持的软件。") : T("This module package is missing or invalid.", "该模块包缺失或无效。");
+            moduleInfoLabel.Text = selectedProbe is null ? T("Select a software module to inspect supported software.", "请选择一个软件模块以查看支持的软件。") : T("This software module package is missing or invalid.", "该软件模块包缺失或无效。");
             appsLabel.Text = string.Empty;
             appsList.Enabled = false;
         }
@@ -461,7 +461,7 @@ internal sealed class ManageDialog : Form
         }
 
         var manifest = info.Package.Manifest;
-        var confirm = F("Remove framework {0} {1} [{2}] and all of its installed modules?", "确定删除框架 {0} {1} [{2}] 及其所有已安装模块吗？", manifest.Id, manifest.Version, manifest.Platform);
+            var confirm = F("Remove framework {0} {1} [{2}] and all of its installed software modules?", "确定删除框架 {0} {1} [{2}] 及其所有已安装软件模块吗？", manifest.Id, manifest.Version, manifest.Platform);
         if (MessageBox.Show(this, confirm, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
             return;
@@ -477,8 +477,8 @@ internal sealed class ManageDialog : Form
     {
         using var dialog = new OpenFileDialog
         {
-            Title = T("Add Module — select a .pbmd package (or module.json)", "添加模块 — 选择 .pbmd 模块包（或 module.json）"),
-            Filter = T("Patchbay module package (*.pbmd)|*.pbmd|Archive package (*.zip)|*.zip|Legacy module.json manifest|module.json|All files (*.*)|*.*", "Patchbay 模块包 (*.pbmd)|*.pbmd|压缩包 (*.zip)|*.zip|旧版 module.json 清单|module.json|所有文件 (*.*)|*.*"),
+            Title = T("Add Software Module — select a .pbmd package (or module.json)", "添加软件模块 — 选择 .pbmd 软件模块包（或 module.json）"),
+            Filter = T("Patchbay software module package (*.pbmd)|*.pbmd|Archive package (*.zip)|*.zip|Legacy module.json manifest|module.json|All files (*.*)|*.*", "Patchbay 软件模块包 (*.pbmd)|*.pbmd|压缩包 (*.zip)|*.zip|旧版 module.json 清单|module.json|所有文件 (*.*)|*.*"),
             CheckFileExists = true,
             Multiselect = false,
             RestoreDirectory = true,
@@ -494,7 +494,7 @@ internal sealed class ManageDialog : Form
         string source;
         if (string.Equals(fileName, "module.json", StringComparison.OrdinalIgnoreCase))
         {
-            source = Path.GetDirectoryName(selectedFile) ?? throw new InvalidOperationException(T("The selected module manifest has no parent directory.", "所选模块清单没有父目录。"));
+                source = Path.GetDirectoryName(selectedFile) ?? throw new InvalidOperationException(T("The selected software module manifest has no parent directory.", "所选软件模块清单没有父目录。"));
         }
         else if (Path.GetExtension(selectedFile).Equals(PackageArchive.ModuleExtension, StringComparison.OrdinalIgnoreCase) ||
                  Path.GetExtension(selectedFile).Equals(PackageArchive.LegacyArchiveExtension, StringComparison.OrdinalIgnoreCase))
@@ -503,10 +503,10 @@ internal sealed class ManageDialog : Form
         }
         else
         {
-            throw new InvalidOperationException(T("Please select a .pbmd module package (or a legacy module.json manifest).", "请选择 .pbmd 模块包（或旧版 module.json 清单）。"));
+                throw new InvalidOperationException(T("Please select a .pbmd software module package (or a legacy module.json manifest).", "请选择 .pbmd 软件模块包（或旧版 module.json 清单）。"));
         }
 
-        lastModuleDirectory = Path.GetDirectoryName(selectedFile) ?? throw new InvalidOperationException(T("The selected module package has no parent directory.", "所选模块包没有父目录。"));
+            lastModuleDirectory = Path.GetDirectoryName(selectedFile) ?? throw new InvalidOperationException(T("The selected software module package has no parent directory.", "所选软件模块包没有父目录。"));
         var module = await Task.Run(() => host.InstallModule(source));
         Changed = true;
         await ReloadFrameworksAsync();
@@ -527,7 +527,7 @@ internal sealed class ManageDialog : Form
             ShowSelectedModule();
         }
 
-        statusLabel.Text = F("Installed module {0} for {1} [{2}] (trust: {3}).", "已安装模块 {0}（框架 {1}，目标架构 {2}，信任：{3}）。", module.Manifest.Id, module.Manifest.Requires.Framework.Id, module.Manifest.TargetPlatform, TrustText(module.Trust.Level));
+            statusLabel.Text = F("Installed software module {0} for {1} [{2}] (trust: {3}).", "已安装软件模块 {0}（框架 {1}，目标架构 {2}，信任：{3}）。", module.Manifest.Id, module.Manifest.Requires.Framework.Id, module.Manifest.TargetPlatform, TrustText(module.Trust.Level));
     }
 
     private async Task RemoveModuleAsync()
@@ -536,11 +536,11 @@ internal sealed class ManageDialog : Form
         var framework = CurrentFramework;
         if (probe is null || framework is null)
         {
-            statusLabel.Text = T("Select a module first.", "请先选择一个模块。");
+            statusLabel.Text = T("Select a software module first.", "请先选择一个软件模块。");
             return;
         }
 
-        var confirm = F("Remove module {0} from framework {1}?", "确定从框架 {1} 移除模块 {0} 吗？", probe.ModuleId, framework.Manifest.Id);
+            var confirm = F("Remove software module {0} from framework {1}?", "确定从框架 {1} 移除软件模块 {0} 吗？", probe.ModuleId, framework.Manifest.Id);
         if (MessageBox.Show(this, confirm, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
             return;
@@ -555,7 +555,7 @@ internal sealed class ManageDialog : Form
 
         Changed = true;
         await ReloadModulesAsync();
-        statusLabel.Text = F("Removed {0} module package(s).", "已移除 {0} 个模块包。", removed);
+            statusLabel.Text = F("Removed {0} software module package(s).", "已移除 {0} 个软件模块包。", removed);
     }
 
     private static string SupportedAppsText(ModuleManifest manifest) =>

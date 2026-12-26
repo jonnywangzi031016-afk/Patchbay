@@ -131,10 +131,10 @@ internal sealed class MainForm : Form
         content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         content.RowStyles.Add(new RowStyle(SizeType.Percent, 54));
 
-        content.Controls.Add(new Label { Text = T("Installed modules and supported software", "已安装模块与支持软件"), AutoSize = true, Font = new Font("Segoe UI Semibold", 10F), Margin = new Padding(0, 0, 0, 4) }, 0, 0);
+        content.Controls.Add(new Label { Text = T("Installed software modules and supported software", "已安装软件模块与支持软件"), AutoSize = true, Font = new Font("Segoe UI Semibold", 10F), Margin = new Padding(0, 0, 0, 4) }, 0, 0);
         modulesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Framework", HeaderText = T("Framework", "框架"), AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, FillWeight = 18, MinimumWidth = 130 });
         modulesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Status", HeaderText = T("Status", "状态"), AutoSizeMode = DataGridViewAutoSizeColumnMode.None, Width = 90 });
-        modulesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Module", HeaderText = T("Module (section-yyyyMMdd)", "模块（板块-yyyyMMdd）"), AutoSizeMode = DataGridViewAutoSizeColumnMode.None, Width = 195 });
+        modulesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Module", HeaderText = T("Software module (software-yyyyMMdd)", "软件模块（软件名-yyyyMMdd）"), AutoSizeMode = DataGridViewAutoSizeColumnMode.None, Width = 235 });
         modulesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Platform", HeaderText = T("Platform", "平台"), AutoSizeMode = DataGridViewAutoSizeColumnMode.None, Width = 70 });
         modulesGrid.Columns.Add(new DataGridViewTextBoxColumn
         {
@@ -151,7 +151,7 @@ internal sealed class MainForm : Form
         targetsView.Columns.Add(T("Status", "状态"), 125);
         targetsView.Columns.Add(T("Software", "软件"), 210);
         targetsView.Columns.Add(T("Version", "版本"), 150);
-        targetsView.Columns.Add(T("Module", "模块"), 170);
+        targetsView.Columns.Add(T("Software module", "软件模块"), 190);
         targetsView.Columns.Add(T("Path", "路径"), 540);
         content.Controls.Add(targetsView, 0, 3);
         root.Controls.Add(content, 0, 1);
@@ -218,7 +218,7 @@ internal sealed class MainForm : Form
 
     private async Task RefreshAsync()
     {
-        await RunUiAsync(T("Refreshing modules", "正在刷新模块"), () => RefreshCoreAsync(clearTargets: true));
+        await RunUiAsync(T("Refreshing software modules", "正在刷新软件模块"), () => RefreshCoreAsync(clearTargets: true));
     }
 
     internal Task ScanForSmokeAsync() => RunUiAsync(T("Scanning", "正在扫描"), ScanCoreAsync);
@@ -277,14 +277,14 @@ internal sealed class MainForm : Form
         }
 
         var admitted = rows.Count(row => row.Probe.Admitted);
-        Log(F("Loaded {0} framework(s), {1} module(s), {2} admitted.", "已加载 {0} 个框架，共 {1} 个模块，其中 {2} 个已准入。", frameworks.Count, rows.Count, admitted));
+        Log(F("Loaded {0} framework(s), {1} software module(s), {2} admitted.", "已加载 {0} 个框架，共 {1} 个软件模块，其中 {2} 个已准入。", frameworks.Count, rows.Count, admitted));
     }
 
     private async Task ScanCoreAsync()
     {
         if (installedModules.Count == 0)
         {
-            Log(T("No admitted modules are installed. Use Manage... to add a framework and modules.", "没有已准入的模块。请通过“管理...”添加框架和模块。"));
+            Log(T("No admitted software modules are installed. Use Manage... to add a framework and software modules.", "没有已准入的软件模块。请通过“管理...”添加框架和软件模块。"));
             return;
         }
 
@@ -383,7 +383,7 @@ internal sealed class MainForm : Form
         }
 
         previewText.AppendLine();
-        previewText.Append(T("Apply all planned modules?", "是否应用以上所有模块的计划？"));
+        previewText.Append(T("Apply all planned software modules?", "是否应用以上所有软件模块的计划？"));
         if (MessageBox.Show(this, previewText.ToString(), T("Review Patchbay plan", "审阅 Patchbay 计划"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
             Log(T("Patch cancelled before applying.", "已取消，未作任何修改。"));
@@ -472,7 +472,7 @@ internal sealed class MainForm : Form
                 }
             }
 
-            Log(F("Monitor cycle: {0} module(s), {1} target(s), {2} stable target(s).", "监控周期：{0} 个模块，{1} 个目标，其中 {2} 个已连续两次一致。", entries.Count, totalTargets, totalStable));
+        Log(F("Monitor cycle: {0} software module(s), {1} target(s), {2} stable target(s).", "监控周期：{0} 个软件模块，{1} 个目标，其中 {2} 个已连续两次一致。", entries.Count, totalTargets, totalStable));
             if (applied)
             {
                 await RefreshCoreAsync(clearTargets: false);

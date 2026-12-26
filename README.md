@@ -1,6 +1,6 @@
 # Patchbay
 
-Patchbay is an open-source, modular file-patching **host** for Windows. It provides a generic engine and user interface for managing separately distributed frameworks and modules; it does not contain any application-specific rules, profiles or patching payloads.
+Patchbay is an open-source, modular file-patching **host** for Windows. It provides a generic engine and user interface for managing separately distributed frameworks and software modules; it does not contain any application-specific rules, profiles or patching payloads.
 
 This repository contains **only the generic host application**: package management, trust and admission, worker isolation, discovery orchestration, plan review, managed file transactions, receipts, rollback, monitoring, localization, desktop UI, CLI and installer tooling. Framework implementations and module data are not part of this repository or its release assets.
 
@@ -16,9 +16,9 @@ Questions, ideas, or just want to hang out? Join the chat:
 
 - **Host (this software)** — installs and verifies packages, asks a framework to discover/plan/apply changes, and enforces managed transactions, receipts and rollback.
 - **Framework** — a separately supplied plugin that implements a capability by talking to the host through the Worker process. No framework is bundled here.
-- **Module** — separately supplied data validated and admitted by a framework. No module is bundled here.
+- **Software module** — separately supplied dated data validated and admitted by a framework and classified by software name. No software module is bundled here.
 
-Only import frameworks and modules from sources you trust. The host's package import dialogs are for user-supplied `.pbfw` / `.pbmd` archives (or legacy manifest folders); this repository neither creates nor distributes those packages.
+Only import frameworks and software modules from sources you trust. The host's package import dialogs are for user-supplied `.pbfw` / `.pbmd` archives (or legacy manifest folders); this repository neither creates nor distributes those packages.
 
 ## Highlights
 
